@@ -1,7 +1,7 @@
 # Connect Four: Holiday Edition
 
 **Author:** Zack Biehl  
-**Language/UI:** Java 17+ and Swing  
+**Language/UI:** Java 25 and Swing  
 **Game:** Two players take turns dropping pieces into a seven-column Connect Four board. The first player to connect four horizontally, vertically, or diagonally wins. Players will be able to choose a Christmas or Hanukkah theme.
 
 ## Project status
