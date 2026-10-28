@@ -8,20 +8,13 @@
 
 Early snapshot. Working so far: the board (placing pieces, stacking, rejecting full or invalid columns), a `Game` class that notifies observers, and two holiday themes. Not built yet: win detection, turn order, the theme factory logic, and the playable Swing interface (only a placeholder window exists).
 
-## Running the tests
+## Running the tests and the app
 
-With Maven installed:
-
-```text
-mvn test
-```
-
-Without Maven, run these in PowerShell from the project root. The first line downloads the JUnit console launcher (one time only):
+Uses Gradle through the included wrapper, so nothing needs to be installed except JDK 25:
 
 ```text
-curl.exe -L -o junit-console.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
-javac -cp junit-console.jar -d out (Get-ChildItem src -Recurse -Filter *.java).FullName
-java -jar junit-console.jar execute --class-path out --scan-class-path
+.\gradlew.bat test
+.\gradlew.bat run
 ```
 
 ## Source layout
@@ -65,6 +58,3 @@ src/test/java/com/zackbiehl/connectfour/
 
 Already covered: dropping into an empty column, stacking, full and invalid columns, observer notification, and both themes through the shared interface. Planned: turn order, horizontal/vertical/diagonal wins, a draw, and the factory.
 
-## Submission
-
-Push to GitHub and submit the repository URL.
