@@ -1,4 +1,6 @@
 target/
+out/
+junit-console.jar
 .idea/
 *.iml
 .classpath

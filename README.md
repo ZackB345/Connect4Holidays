@@ -6,66 +6,65 @@
 
 ## Project status
 
-This repository currently contains the project skeleton, a minimal Swing window to verify the launch path, and an architecture/test plan. Game rules, theme selection, and the playable interface have not been implemented yet.
+Early snapshot. Working so far: the board (placing pieces, stacking, rejecting full or invalid columns), a `Game` class that notifies observers, and two holiday themes. Not built yet: win detection, turn order, the theme factory logic, and the playable Swing interface (only a placeholder window exists).
 
-## Requirements
+## Running the tests
 
-- Java Development Kit (JDK) 17 or newer
-- Apache Maven
-
-## Build, test, and launch
+With Maven installed:
 
 ```text
 mvn test
-mvn exec:java
 ```
 
-## Planned source layout
+Without Maven, run these in PowerShell from the project root. The first line downloads the JUnit console launcher (one time only):
 
 ```text
-src/
-  main/java/com/zackbiehl/connectfour/
-    app/
-      Main.java
-    controller/
-      GameController.java
-    model/
-      Board.java
-      Game.java
-      GameSetup.java
-      GameStatus.java
-      GameObserver.java
-      GameSnapshot.java
-      GameSession.java
-      Player.java
-    theme/
-      ThemeFactory.java
-      ThemeId.java
-      ThemeStrategy.java
-      ChristmasTheme.java
-      HanukkahTheme.java
-    ui/
-      MainMenuFrame.java
-      GameFrame.java
-      BoardPanel.java
+curl.exe -L -o junit-console.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
+javac -cp junit-console.jar -d out (Get-ChildItem src -Recurse -Filter *.java).FullName
+java -jar junit-console.jar execute --class-path out --scan-class-path
+```
+
+## Source layout
+
+```text
+src/main/java/com/zackbiehl/connectfour/
+  app/Main.java                 entry point
+  model/Board.java              6x7 grid, drops and stacks pieces
+  model/Piece.java              EMPTY, PLAYER_ONE, PLAYER_TWO
+  model/Game.java               subject that notifies observers
+  model/GameObserver.java       observer interface
+  theme/ThemeStrategy.java      strategy interface
+  theme/ChristmasTheme.java     strategy implementation
+  theme/HanukkahTheme.java      strategy implementation
+  theme/ThemeFactory.java       factory (skeleton)
+  theme/ThemeId.java            CHRISTMAS, HANUKKAH
+  ui/MainMenuFrame.java         placeholder Swing window
 src/test/java/com/zackbiehl/connectfour/
-  model/
-  theme/
-docs/
-  architecture.md
+  model/BoardTest.java, model/GameTest.java, theme/ThemeStrategyTest.java
 ```
 
 ## Design patterns
 
-The four patterns below are planned as real architectural elements:
+1. **Strategy**
+   - **Where:** `theme` package. `ThemeStrategy` is implemented by `ChristmasTheme` and `HanukkahTheme`.
+   - **How:** The UI only talks to `ThemeStrategy` and never checks which holiday was chosen, so themes are used polymorphically with no if/else branching.
+2. **Factory**
+   - **Where:** `ThemeFactory` in the `theme` package, used by the main menu.
+   - **How:** The menu passes a `ThemeId` to `create()`, which returns the matching `ThemeStrategy`. Only the factory knows the concrete theme classes, so the UI and game depend only on the interface. (Logic still to come.)
+3. **Observer**
+   - **Where:** `model` package. `Game` is the subject and `GameObserver` is the interface; the Swing board and status display will be the observers.
+   - **How:** Observers register with `Game` and are told after every move, so the UI can redraw without the model knowing anything about Swing.
 
-1. **Strategy:** `ThemeStrategy` defines the theme-specific presentation behavior; `ChristmasTheme` and `HanukkahTheme` provide interchangeable implementations.
-2. **Factory:** `ThemeFactory` creates the selected `ThemeStrategy`, keeping concrete theme construction out of the UI and game rules.
-3. **Observer:** `GameObserver` lets the game notify UI components when state changes, without coupling the model to Swing.
-4. **Builder:** `GameSetup.Builder` provides a clear way to configure a new game, including its theme and player names.
+## Other OO principles
 
-See [docs/architecture.md](docs/architecture.md) for the planned responsibilities, dependency wiring, and test cases.
+- **Dependency injection:** `Game` receives its `Board` through its constructor.
+- **Coding to abstractions:** `Game` depends on `GameObserver`; UI code will depend on `ThemeStrategy`.
+- **Polymorphism:** both themes are used through the `ThemeStrategy` interface.
+
+## Planned tests
+
+Already covered: dropping into an empty column, stacking, full and invalid columns, observer notification, and both themes through the shared interface. Planned: turn order, horizontal/vertical/diagonal wins, a draw, and the factory.
 
 ## Submission
 
-Push this project to a GitHub repository and submit that repository's URL with the assignment.
+Push to GitHub and submit the repository URL.
